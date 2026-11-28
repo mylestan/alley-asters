@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_25_191642) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_233000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -233,6 +233,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_25_191642) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "task_assignments", force: :cascade do |t|
+    t.integer "task_id", null: false
+    t.integer "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["task_id", "user_id"], name: "index_task_assignments_on_task_id_and_user_id", unique: true
+    t.index ["task_id"], name: "index_task_assignments_on_task_id"
+    t.index ["user_id"], name: "index_task_assignments_on_user_id"
+  end
+
   create_table "task_completions", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "task_id", null: false
@@ -260,6 +270,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_25_191642) do
     t.integer "plot_id", null: false
     t.string "title"
     t.datetime "updated_at", null: false
+    t.date "requested_on"
+    t.date "due_on"
+    t.boolean "due_date_approximate", default: false, null: false
     t.index ["plot_id"], name: "index_tasks_on_plot_id"
   end
 
@@ -302,6 +315,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_25_191642) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "task_assignments", "tasks"
+  add_foreign_key "task_assignments", "users"
   add_foreign_key "task_completions", "tasks"
   add_foreign_key "task_completions", "users"
   add_foreign_key "task_tools", "tasks"

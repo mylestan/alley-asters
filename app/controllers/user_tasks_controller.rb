@@ -2,7 +2,7 @@ class UserTasksController < ApplicationController
   before_action :require_login
 
   def index
-    @tasks = Task.where(completed_at: nil).includes(:plot, :task_tools, :tools).order(created_at: :desc)
+    @tasks = Task.where(completed_at: nil).includes(:plot, :task_tools, :tools, :assignees).order(created_at: :desc)
     @distances = {}
 
     if current_user.latitude.present? && current_user.longitude.present?
@@ -16,6 +16,8 @@ class UserTasksController < ApplicationController
       end
 
       @tasks = @tasks.sort_by { |t| @distances[t.id] || Float::INFINITY }
+    else
+      @tasks = Task.sort_open(@tasks)
     end
   end
 
