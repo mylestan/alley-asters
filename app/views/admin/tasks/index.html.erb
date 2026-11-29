@@ -12,7 +12,7 @@
   </div>
 <% end %>
 
-<% pending_tasks = @tasks.reject(&:completed?) %>
+<% pending_tasks = Task.sort_open(@tasks.reject(&:completed?)) %>
 <% completed_tasks = @tasks.select(&:completed?) %>
 
 <% if pending_tasks.any? %>
@@ -22,6 +22,9 @@
       <tr style="border-bottom: 2px solid #999; text-align: left;">
         <th style="padding: 8px 0;">Title</th>
         <th style="padding: 8px 0;">Plot</th>
+        <th style="padding: 8px 0;">Assigned to</th>
+        <th style="padding: 8px 0;">Requested</th>
+        <th style="padding: 8px 0;">Due</th>
         <th style="padding: 8px 0;"></th>
       </tr>
     </thead>
@@ -30,6 +33,15 @@
         <tr style="border-bottom: 1px solid #ddd;">
           <td style="padding: 10px 0;"><%= task.title %></td>
           <td style="padding: 10px 0;"><%= task.plot.display_name %></td>
+          <td style="padding: 10px 0;"><%= task.assignees.map(&:display_name).join(", ").presence || "—" %></td>
+          <td style="padding: 10px 0; white-space: nowrap;"><%= task.requested_on&.strftime("%b %-d, %Y") || "—" %></td>
+          <td style="padding: 10px 0; white-space: nowrap; <%= "color: #b91c1c; font-weight: bold;" if task.overdue? %>">
+            <% if task.due_on %>
+              <%= task.due_date_approximate? ? "~" : "" %><%= task.due_on.strftime("%b %-d, %Y") %>
+            <% else %>
+              —
+            <% end %>
+          </td>
           <td style="padding: 10px 0; text-align: right;">
             <a href="<%= edit_admin_task_path(task) %>" target="_blank" style="color: #3d3d6b;">Edit</a>
           </td>

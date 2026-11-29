@@ -116,8 +116,19 @@
               <% end %>
             </p>
           </div>
-          <span style="color: #999; font-size: 0.8em; white-space: nowrap;"><%= task.created_at.strftime("%b %d") %></span>
+          <div style="text-align: right; font-size: 0.8em; white-space: nowrap;">
+            <% if task.due_on %>
+              <div style="<%= task.overdue? ? "color: #b91c1c; font-weight: bold;" : "color: #92400e;" %>"><%= task.due_label %></div>
+            <% end %>
+            <div style="color: #999;">Requested <%= (task.requested_on || task.created_at.to_date).strftime("%b %-d") %></div>
+          </div>
         </div>
+        <% if task.assignees.any? %>
+          <p style="margin: 8px 0 0 0; font-size: 0.9em;">
+            <strong>Assigned to:</strong>
+            <%= task.assignees.map { |u| u == current_user ? "You" : (u.first_name.presence || "another volunteer") }.join(", ") %>
+          </p>
+        <% end %>
         <% if task.description.present? %>
           <p style="margin-top: 8px; margin-bottom: 0;"><%= task.description %></p>
         <% end %>

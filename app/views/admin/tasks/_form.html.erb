@@ -18,6 +18,35 @@
     <%= f.collection_select :plot_id, plots, :id, :display_name, { prompt: "Select plot..." }, style: field_style %>
   </div>
 
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; <%= group_style %>">
+    <div>
+      <label style="<%= label_style %>">Date requested</label>
+      <%= f.date_field :requested_on, style: field_style %>
+    </div>
+    <div>
+      <label style="<%= label_style %>">Due date</label>
+      <%= f.date_field :due_on, style: field_style %>
+      <label style="display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 0.9em;">
+        <%= f.check_box :due_date_approximate %>
+        Due date is approximate
+      </label>
+    </div>
+  </div>
+
+  <% all_users = User.order(:first_name, :last_name, :email) %>
+  <div style="<%= group_style %>">
+    <label style="<%= label_style %>">Assigned to</label>
+    <%= hidden_field_tag "assignee_ids[]", "" %>
+    <div style="max-height: 150px; overflow-y: auto; border: 1px solid #ccc; border-radius: 4px; padding: 8px;">
+      <% all_users.each do |user| %>
+        <label style="display: flex; align-items: center; gap: 6px; padding: 2px 0;">
+          <%= check_box_tag "assignee_ids[]", user.id, task.assignee_ids.include?(user.id), id: "assignee_#{user.id}" %>
+          <%= user.display_name %>
+        </label>
+      <% end %>
+    </div>
+  </div>
+
   <% all_tools = Tool.order(:name) %>
   <% if all_tools.any? %>
     <div style="<%= group_style %>">

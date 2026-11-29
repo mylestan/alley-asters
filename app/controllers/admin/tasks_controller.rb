@@ -5,11 +5,11 @@ class Admin::TasksController < ApplicationController
   before_action :set_task, only: %i[edit update destroy]
 
   def index
-    @tasks = Task.includes(:plot, :completers).order(completed_at: :asc, created_at: :desc)
+    @tasks = Task.includes(:plot, :completers, :assignees).order(completed_at: :asc, created_at: :desc)
   end
 
   def new
-    @task = Task.new
+    @task = Task.new(requested_on: Date.current)
     @plots = Plot.by_address
   end
 
@@ -17,6 +17,7 @@ class Admin::TasksController < ApplicationController
     @task = Task.new(task_params)
     if @task.save
       sync_tools(@task)
+      sync_assignees(@task)
       redirect_to admin_tasks_path, notice: "Task created."
     else
       @plots = Plot.by_address
@@ -32,6 +33,7 @@ class Admin::TasksController < ApplicationController
   def update
     if @task.update(task_params)
       sync_tools(@task)
+      sync_assignees(@task)
       redirect_to admin_tasks_path, notice: "Task updated."
     else
       @plots = Plot.by_address
@@ -61,7 +63,12 @@ class Admin::TasksController < ApplicationController
     end
   end
 
+  def sync_assignees(task)
+    task.assignee_ids = (params[:assignee_ids] || []).reject(&:blank?)
+  end
+
   def task_params
-    params.require(:task).permit(:title, :description, :plot_id, :completed_at, :completion_notes)
+    params.require(:task).permit(:title, :description, :plot_id, :completed_at, :completion_notes,
+                                 :requested_on, :due_on, :due_date_approximate)
   end
 end
