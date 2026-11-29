@@ -13,10 +13,50 @@
     <%= f.text_area :description, rows: 3, style: field_style %>
   </div>
 
-  <div style="<%= group_style %>">
-    <label style="<%= label_style %>">Plot</label>
-    <%= f.collection_select :plot_id, plots, :id, :display_name, { prompt: "Select plot..." }, style: field_style %>
-  </div>
+  <% if task.new_record? %>
+    <% selected_plot_ids = @selected_plot_ids || [] %>
+    <div style="<%= group_style %>">
+      <label style="<%= label_style %>">Plots</label>
+      <p style="margin: 0 0 6px 0; font-size: 0.9em; color: #666;">Pick one or more. A separate task is created for each plot.</p>
+      <label style="display: flex; align-items: center; gap: 6px; padding: 4px 0; font-weight: bold;">
+        <%= check_box_tag "all_plots", "1", params[:all_plots] == "1", id: "all-plots" %>
+        All plots (<%= plots.size %>)
+      </label>
+      <div id="plot-list" style="max-height: 220px; overflow-y: auto; border: 1px solid #ccc; border-radius: 4px; padding: 8px;">
+        <% plots.each do |plot| %>
+          <label style="display: flex; align-items: center; gap: 6px; padding: 2px 0;">
+            <%= check_box_tag "plot_ids[]", plot.id, params[:all_plots] == "1" || selected_plot_ids.include?(plot.id), id: "plot_#{plot.id}", class: "plot-choice" %>
+            <%= plot.display_name %>
+          </label>
+        <% end %>
+      </div>
+      <p id="plot-count" style="margin: 6px 0 0 0; font-size: 0.9em; color: #666;"></p>
+    </div>
+    <script>
+      (function() {
+        var all = document.getElementById("all-plots");
+        var boxes = document.querySelectorAll(".plot-choice");
+        var count = document.getElementById("plot-count");
+        function refresh() {
+          var n = document.querySelectorAll(".plot-choice:checked").length;
+          all.checked = n === boxes.length && n > 0;
+          all.indeterminate = n > 0 && n < boxes.length;
+          count.textContent = n > 1 ? n + " plots selected, so " + n + " tasks will be created." : "";
+        }
+        all.addEventListener("change", function() {
+          boxes.forEach(function(b) { b.checked = all.checked; });
+          refresh();
+        });
+        boxes.forEach(function(b) { b.addEventListener("change", refresh); });
+        refresh();
+      })();
+    </script>
+  <% else %>
+    <div style="<%= group_style %>">
+      <label style="<%= label_style %>">Plot</label>
+      <%= f.collection_select :plot_id, plots, :id, :display_name, { prompt: "Select plot..." }, style: field_style %>
+    </div>
+  <% end %>
 
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; <%= group_style %>">
     <div>

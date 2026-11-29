@@ -12,14 +12,67 @@
   </div>
 <% end %>
 
+<% if flash[:alert] %>
+  <div style="background-color: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; padding: 12px; border-radius: 4px; margin-bottom: 16px;">
+    <%= flash[:alert] %>
+  </div>
+<% end %>
+
 <% pending_tasks = Task.sort_open(@tasks.reject(&:completed?)) %>
 <% completed_tasks = @tasks.select(&:completed?) %>
 
+<% users_for_bulk = User.order(:first_name, :last_name, :email) %>
+<%= form_with url: bulk_admin_tasks_path, method: :post, id: "bulk-form", local: true do %>
+  <div id="bulk-bar" style="display: none; position: sticky; top: 0; z-index: 10; background: #f3f4f6; border: 1px solid #ccc; border-radius: 6px; padding: 12px; margin-bottom: 16px;">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+      <strong id="bulk-count">0 selected</strong>
+      <select name="bulk_action" id="bulk-action" style="padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit;">
+        <option value="">Choose an action…</option>
+        <option value="assign">Assign to…</option>
+        <option value="unassign">Unassign everyone</option>
+        <option value="set_due_date">Set due date</option>
+        <option value="complete">Mark completed</option>
+        <option value="reopen">Reopen</option>
+        <option value="delete">Delete</option>
+      </select>
+      <button type="submit" style="background-color: #3d3d6b; color: white; padding: 6px 16px; border: none; border-radius: 4px; cursor: pointer; font-family: inherit;">Apply</button>
+      <button type="button" id="bulk-clear" style="background: none; border: none; color: #3d3d6b; cursor: pointer; text-decoration: underline; font-family: inherit;">Clear selection</button>
+    </div>
+
+    <div class="bulk-fields" data-for="assign complete" style="display: none; margin-top: 12px;">
+      <div class="bulk-hint" data-for="assign" style="font-size: 0.9em; margin-bottom: 4px;">People to add (current assignees stay on):</div>
+      <div class="bulk-hint" data-for="complete" style="font-size: 0.9em; margin-bottom: 4px;">Completed by (leave empty to use each task's assignees):</div>
+      <div style="max-height: 150px; overflow-y: auto; border: 1px solid #ccc; border-radius: 4px; padding: 8px; background: white;">
+        <% users_for_bulk.each do |user| %>
+          <label style="display: flex; align-items: center; gap: 6px; padding: 2px 0;">
+            <input type="checkbox" name="user_ids[]" value="<%= user.id %>">
+            <%= user.display_name %>
+          </label>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="bulk-fields" data-for="complete" style="display: none; margin-top: 12px;">
+      <label style="font-size: 0.9em;">Completion note (optional, added to every task)
+        <input type="text" name="completion_notes" style="width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; box-sizing: border-box;">
+      </label>
+    </div>
+
+    <div class="bulk-fields" data-for="set_due_date" style="display: none; margin-top: 12px;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px;">
+        <input type="date" name="due_on" style="padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit;">
+        <label style="display: flex; align-items: center; gap: 6px;"><input type="checkbox" name="due_date_approximate" value="1"> Due date is approximate</label>
+        <label style="display: flex; align-items: center; gap: 6px;"><input type="checkbox" name="clear_due_date" value="1"> Clear due date instead</label>
+      </div>
+    </div>
+  </div>
+
 <% if pending_tasks.any? %>
   <h2 style="font-size: 1.2em; font-weight: bold; margin-bottom: 12px;">Open (<%= pending_tasks.count %>)</h2>
-  <table style="width: 100%; border-collapse: collapse; margin-bottom: 32px;">
+  <table class="bulk-table" style="width: 100%; border-collapse: collapse; margin-bottom: 32px;">
     <thead>
       <tr style="border-bottom: 2px solid #999; text-align: left;">
+        <th style="padding: 8px 8px 8px 0; width: 24px;"><input type="checkbox" class="bulk-select-all" aria-label="Select all"></th>
         <th style="padding: 8px 0;">Title</th>
         <th style="padding: 8px 0;">Plot</th>
         <th style="padding: 8px 0;">Assigned to</th>
@@ -31,6 +84,7 @@
     <tbody>
       <% pending_tasks.each do |task| %>
         <tr style="border-bottom: 1px solid #ddd;">
+          <td style="padding: 10px 8px 10px 0;"><input type="checkbox" name="task_ids[]" value="<%= task.id %>" class="bulk-select" aria-label="Select <%= task.title %>"></td>
           <td style="padding: 10px 0;"><%= task.title %></td>
           <td style="padding: 10px 0;"><%= task.plot.display_name %></td>
           <td style="padding: 10px 0;"><%= task.assignees.map(&:display_name).join(", ").presence || "—" %></td>
@@ -53,9 +107,10 @@
 
 <% if completed_tasks.any? %>
   <h2 style="font-size: 1.2em; font-weight: bold; margin-bottom: 12px;">Completed (<%= completed_tasks.count %>)</h2>
-  <table style="width: 100%; border-collapse: collapse;">
+  <table class="bulk-table" style="width: 100%; border-collapse: collapse;">
     <thead>
       <tr style="border-bottom: 2px solid #999; text-align: left;">
+        <th style="padding: 8px 8px 8px 0; width: 24px;"><input type="checkbox" class="bulk-select-all" aria-label="Select all"></th>
         <th style="padding: 8px 0;">Title</th>
         <th style="padding: 8px 0;">Plot</th>
         <th style="padding: 8px 0;">Completed</th>
@@ -66,6 +121,7 @@
     <tbody>
       <% completed_tasks.each do |task| %>
         <tr style="border-bottom: 1px solid #ddd;">
+          <td style="padding: 10px 8px 10px 0;"><input type="checkbox" name="task_ids[]" value="<%= task.id %>" class="bulk-select" aria-label="Select <%= task.title %>"></td>
           <td style="padding: 10px 0; color: #666;"><%= task.title %></td>
           <td style="padding: 10px 0; color: #666;"><%= task.plot.display_name %></td>
           <td style="padding: 10px 0; color: #666;"><%= task.completed_at.strftime("%b %d, %Y") %></td>
@@ -78,6 +134,62 @@
     </tbody>
   </table>
 <% end %>
+
+<% end %>
+
+<script>
+  (function() {
+    var form = document.getElementById("bulk-form");
+    if (!form) return;
+    var bar = document.getElementById("bulk-bar");
+    var count = document.getElementById("bulk-count");
+    var action = document.getElementById("bulk-action");
+    var rows = function() { return form.querySelectorAll(".bulk-select"); };
+
+    function refresh() {
+      var n = form.querySelectorAll(".bulk-select:checked").length;
+      bar.style.display = n > 0 ? "block" : "none";
+      count.textContent = n + " selected";
+      form.querySelectorAll(".bulk-table").forEach(function(table) {
+        var boxes = table.querySelectorAll(".bulk-select");
+        var checked = table.querySelectorAll(".bulk-select:checked").length;
+        var all = table.querySelector(".bulk-select-all");
+        all.checked = boxes.length > 0 && checked === boxes.length;
+        all.indeterminate = checked > 0 && checked < boxes.length;
+      });
+    }
+
+    function showFields() {
+      var a = action.value;
+      form.querySelectorAll(".bulk-fields, .bulk-hint").forEach(function(el) {
+        el.style.display = el.dataset.for.split(" ").indexOf(a) >= 0 ? "block" : "none";
+      });
+    }
+
+    form.querySelectorAll(".bulk-select-all").forEach(function(all) {
+      all.addEventListener("change", function() {
+        all.closest("table").querySelectorAll(".bulk-select").forEach(function(b) { b.checked = all.checked; });
+        refresh();
+      });
+    });
+    rows().forEach(function(b) { b.addEventListener("change", refresh); });
+    action.addEventListener("change", showFields);
+    document.getElementById("bulk-clear").addEventListener("click", function() {
+      rows().forEach(function(b) { b.checked = false; });
+      refresh();
+    });
+
+    form.addEventListener("submit", function(e) {
+      var n = form.querySelectorAll(".bulk-select:checked").length;
+      if (action.value === "delete" && !confirm("Delete " + n + " task" + (n === 1 ? "" : "s") + "? This can't be undone.")) {
+        e.preventDefault();
+      }
+    });
+
+    refresh();
+    showFields();
+  })();
+</script>
 
 <% if @tasks.empty? %>
   <p style="color: #666;">No tasks yet.</p>

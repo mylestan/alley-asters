@@ -25,6 +25,7 @@ Rails.application.routes.draw do
     post "tasks", to: "tasks#create", as: :create_admin_task
     get "tasks/:id/edit", to: "tasks#edit", as: :edit_admin_task
     patch "tasks/:id", to: "tasks#update", as: :admin_task
+    post "tasks/bulk", to: "tasks#bulk_update", as: :bulk_admin_tasks
     delete "tasks/:id", to: "tasks#destroy"
     get "tools", to: "tools#index", as: :admin_tools
     post "tools", to: "tools#create"
