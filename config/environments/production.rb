@@ -55,7 +55,8 @@ Rails.application.configure do
 
   # Email is sent over SMTP (Resend by default), configured with Heroku config vars:
   #   SMTP_PASSWORD  the provider's API key. Email is only sent when this is set.
-  #   MAIL_FROM      e.g. "Alley Asters <tasks@mail.alleyasters.org>"
+  #   MAIL_FROM      e.g. "Alley Asters <no-reply@mail.alleyasters.org>"
+  #   MAIL_REPLY_TO  where replies go, e.g. the team Gmail address
   #   APP_HOST       the site's host name, used for links in emails
   #   SMTP_ADDRESS, SMTP_PORT, SMTP_USERNAME  optional, to use another provider
   config.action_mailer.perform_deliveries = ENV["SMTP_PASSWORD"].present?

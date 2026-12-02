@@ -17,6 +17,16 @@ class TaskMailerTest < ActionMailer::TestCase
     assert_match "/tasks", mail.html_part.body.to_s
   end
 
+  test "replies go to MAIL_REPLY_TO when set" do
+    task = Task.create!(title: "Water plants", plot: @plot)
+    assert_nil TaskMailer.assigned(@user, [ task ]).reply_to
+
+    ENV["MAIL_REPLY_TO"] = "team@example.com"
+    assert_equal [ "team@example.com" ], TaskMailer.assigned(@user, [ task ]).reply_to
+  ensure
+    ENV.delete("MAIL_REPLY_TO")
+  end
+
   test "several tasks" do
     tasks = 2.times.map { |i| Task.create!(title: "Task #{i}", plot: @plot) }
     mail = TaskMailer.assigned(@user, tasks)
