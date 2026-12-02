@@ -1,0 +1,20 @@
+Hi <%= @user.first_name.presence || @user.display_name %>,
+
+You've been assigned <%= @tasks.size == 1 ? "a task" : "#{@tasks.size} tasks" %> at Alley Asters.
+<% @tasks.each do |task| %>
+
+* <%= task.title %>
+  <%= task.plot.display_name %>
+<% if task.due_label %>
+  <%= task.due_label %>
+<% end %>
+<% if task.description.present? %>
+  <%= task.description.strip.gsub(/\r?\n/, "\n  ") %>
+<% end %>
+<% required = task.required_tools.to_a %>
+<% if required.any? %>
+  Tools needed: <%= required.map(&:name).join(", ") %>
+<% end %>
+<% end %>
+
+See your tasks: <%= user_tasks_url %>
