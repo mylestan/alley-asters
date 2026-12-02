@@ -31,7 +31,9 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # Don't care if the mailer can't send.
+  # Don't send real email locally: it is written to the log instead.
+  # Preview emails at http://localhost:3000/rails/mailers
+  config.action_mailer.delivery_method = :test
   config.action_mailer.raise_delivery_errors = false
 
   # Make template changes take effect immediately.

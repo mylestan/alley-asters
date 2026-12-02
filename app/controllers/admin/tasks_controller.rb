@@ -24,15 +24,17 @@ class Admin::TasksController < ApplicationController
     end
 
     tasks = []
+    notifier = TaskAssignmentNotifier.new(assigned_by: current_user)
     Task.transaction do
       Plot.where(id: @selected_plot_ids).find_each do |plot|
         task = Task.new(task_params.merge(plot_id: plot.id))
         task.save!
         sync_tools(task)
-        sync_assignees(task)
+        notifier.add(task, sync_assignees(task))
         tasks << task
       end
     end
+    notifier.deliver
 
     notice = tasks.size == 1 ? "Task created." : "Created #{tasks.size} tasks, one for each plot."
     redirect_to admin_tasks_path, notice: notice
@@ -49,7 +51,9 @@ class Admin::TasksController < ApplicationController
   def update
     if @task.update(task_params)
       sync_tools(@task)
-      sync_assignees(@task)
+      notifier = TaskAssignmentNotifier.new(assigned_by: current_user)
+      notifier.add(@task, sync_assignees(@task))
+      notifier.deliver
       redirect_to admin_tasks_path, notice: "Task updated."
     else
       @plots = Plot.by_address
@@ -87,11 +91,15 @@ class Admin::TasksController < ApplicationController
     end
 
     count = tasks.size
+    notifier = TaskAssignmentNotifier.new(assigned_by: current_user)
     Task.transaction do
       tasks.each do |task|
         case action
         when "assign"
-          users.each { |u| task.task_assignments.find_or_create_by!(user: u) }
+          new_assignees = users.select do |u|
+            task.task_assignments.find_or_create_by!(user: u).previously_new_record?
+          end
+          notifier.add(task, new_assignees) unless task.completed?
         when "unassign"
           task.task_assignments.destroy_all
         when "set_due_date"
@@ -115,6 +123,7 @@ class Admin::TasksController < ApplicationController
         end
       end
     end
+    notifier.deliver
 
     verb = {
       "assign" => "Assigned", "unassign" => "Unassigned", "set_due_date" => "Updated due date on",
@@ -141,8 +150,13 @@ class Admin::TasksController < ApplicationController
     end
   end
 
+  # Sets the task's assignees from the form and returns the people newly added.
   def sync_assignees(task)
+    before = task.assignee_ids
     task.assignee_ids = (params[:assignee_ids] || []).reject(&:blank?)
+    added = task.assignee_ids - before
+    return [] if added.empty? || task.completed?
+    User.where(id: added).to_a
   end
 
   def task_params

@@ -1,0 +1,28 @@
+<p>Hi <%= @user.first_name.presence || @user.display_name %>,</p>
+
+<p>
+  You've been assigned <%= @tasks.size == 1 ? "a task" : "#{@tasks.size} tasks" %> at Alley Asters.
+</p>
+
+<% @tasks.each do |task| %>
+  <div style="border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px 16px; margin: 0 0 12px;">
+    <p style="margin: 0 0 4px; font-size: 16px; font-weight: bold;"><%= task.title %></p>
+    <p style="margin: 0 0 4px; color: #555;"><%= task.plot.display_name %></p>
+    <% if task.due_label %>
+      <p style="margin: 0 0 4px; color: #555;"><%= task.due_label %></p>
+    <% end %>
+    <% if task.description.present? %>
+      <p style="margin: 8px 0 0;"><%= simple_format(task.description, {}, wrapper_tag: "span") %></p>
+    <% end %>
+    <% required = task.required_tools.to_a %>
+    <% if required.any? %>
+      <p style="margin: 8px 0 0; color: #555;">Tools needed: <%= required.map(&:name).join(", ") %></p>
+    <% end %>
+  </div>
+<% end %>
+
+<p>
+  <a href="<%= user_tasks_url %>" style="display: inline-block; background-color: #f57c00; color: #ffffff; padding: 10px 16px; border-radius: 4px; text-decoration: none;">See your tasks</a>
+</p>
+
+<p style="color: #888; font-size: 12px;">You're getting this email because someone assigned you a task in Alley Asters.</p>
