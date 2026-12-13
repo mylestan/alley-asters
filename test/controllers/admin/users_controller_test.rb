@@ -52,4 +52,24 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     get admin_users_path
     assert_redirected_to admin_login_path
   end
+
+  test "shows confirmation status and sends the confirmation email" do
+    ActionMailer::Base.deliveries.clear
+    get admin_user_path(@sam)
+    assert_includes response.body, "Email not confirmed"
+
+    post send_confirmation_admin_user_path(@sam)
+    assert_redirected_to admin_user_path(@sam)
+    assert_equal [ "sam@example.com" ], ActionMailer::Base.deliveries.last.to
+
+    @sam.update!(confirmed_at: Time.current)
+    get admin_user_path(@sam)
+    assert_includes response.body, "Email confirmed on"
+  end
+
+  test "changing a user's email in admin clears confirmation" do
+    @sam.update!(confirmed_at: Time.current)
+    patch admin_user_path(@sam), params: { user: { email: "samuel@example.com" } }
+    assert_not @sam.reload.confirmed?
+  end
 end

@@ -1,0 +1,7 @@
+Hi <%= @user.first_name.presence || @user.display_name %>,
+
+Please confirm that this is your email address for Alley Asters by opening this link:
+
+<%= @url %>
+
+The link works for 3 days. If you didn't sign up for Alley Asters, you can ignore this email.

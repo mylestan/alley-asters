@@ -15,6 +15,16 @@
 
 <%= render "flash" %>
 
+<div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
+  <% if @user.confirmed? %>
+    <span style="color: #166534;">Email confirmed on <%= @user.confirmed_at.strftime("%b %-d, %Y") %></span>
+  <% else %>
+    <span style="color: #92400e;">Email not confirmed</span>
+    <%= button_to "Send confirmation email", send_confirmation_admin_user_path(@user), method: :post,
+      style: "background-color: #fff; color: #3d3d6b; padding: 4px 10px; border: 1px solid #3d3d6b; border-radius: 4px; cursor: pointer; font-family: inherit;" %>
+  <% end %>
+</div>
+
 <%= form_with model: @user, url: admin_user_path(@user), method: :patch do |f| %>
   <div style="display: flex; gap: 12px; <%= group_style %>">
     <div style="flex: 1;">
