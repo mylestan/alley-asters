@@ -17,6 +17,17 @@
     </div>
   <% end %>
 
+  <div style="background-color: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 12px; margin-bottom: 24px;">
+    <p style="margin: 0;"><strong>Email:</strong> <%= @user.email %></p>
+    <% if @user.confirmed? %>
+      <p style="margin: 4px 0 0; color: #166534;">Confirmed on <%= @user.confirmed_at.strftime("%b %-d, %Y") %></p>
+    <% else %>
+      <p style="margin: 4px 0 8px; color: #92400e;">Not confirmed yet. Check your inbox for the confirmation link.</p>
+      <%= button_to "Resend confirmation email", resend_email_confirmation_path, method: :post,
+        style: "background-color: #fff; color: #3d3d6b; padding: 6px 12px; border: 1px solid #3d3d6b; border-radius: 4px; cursor: pointer; font-family: inherit;" %>
+    <% end %>
+  </div>
+
   <%= form_with model: @user, url: profile_path, method: :patch do |f| %>
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; <%= group_style %>">
       <div>

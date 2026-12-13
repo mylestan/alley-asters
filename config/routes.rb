@@ -35,6 +35,7 @@ Rails.application.routes.draw do
     get "users", to: "users#index", as: :admin_users
     get "users/:id", to: "users#show", as: :admin_user
     patch "users/:id", to: "users#update"
+    post "users/:id/send_confirmation", to: "users#send_confirmation", as: :send_confirmation_admin_user
     get "inventory", to: "inventory#index", as: :admin_inventory
     post "inventory", to: "inventory#create"
     get "inventory/:id/edit", to: "inventory#edit", as: :edit_admin_inventory_item
@@ -47,6 +48,12 @@ Rails.application.routes.draw do
   get "login", to: "sessions#new", as: :login
   post "login", to: "sessions#create"
   delete "logout", to: "sessions#destroy", as: :logout
+  get "password/reset", to: "password_resets#new", as: :new_password_reset
+  post "password/reset", to: "password_resets#create", as: :password_resets
+  get "password/reset/:token", to: "password_resets#edit", as: :edit_password_reset
+  patch "password/reset/:token", to: "password_resets#update", as: :password_reset
+  get "confirm-email/:token", to: "email_confirmations#show", as: :confirm_email
+  post "confirm-email", to: "email_confirmations#create", as: :resend_email_confirmation
   get "profile", to: "profiles#edit", as: :profile
   patch "profile", to: "profiles#update"
   get "tasks", to: "user_tasks#index", as: :user_tasks

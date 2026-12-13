@@ -2,7 +2,7 @@ class Admin::UsersController < ApplicationController
   include AdminAuthenticatable
   layout "admin"
   before_action :require_admin
-  before_action :set_user, only: [ :show, :update ]
+  before_action :set_user, only: [ :show, :update, :send_confirmation ]
 
   def index
     @query = params[:q].to_s.strip
@@ -32,6 +32,16 @@ class Admin::UsersController < ApplicationController
     else
       flash.now[:alert] = @user.errors.full_messages.join(", ")
       render :show, status: :unprocessable_entity
+    end
+  end
+
+  def send_confirmation
+    if @user.confirmed?
+      redirect_to admin_user_path(@user), notice: "#{@user.email} is already confirmed."
+    elsif @user.send_confirmation_email
+      redirect_to admin_user_path(@user), notice: "Sent a confirmation email to #{@user.email}."
+    else
+      redirect_to admin_user_path(@user), alert: "Couldn't send the email. Check the email settings and try again."
     end
   end
 

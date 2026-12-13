@@ -1,6 +1,12 @@
 <div style="max-width: 400px; margin: 80px auto; padding: 40px; background-color: #E5E5FF;">
   <h1 style="font-size: 1.5em; font-weight: bold; margin-bottom: 24px;">Log In</h1>
 
+  <% if flash[:notice] %>
+    <div style="background-color: #dcfce7; border: 1px solid #86efac; color: #166534; padding: 12px; border-radius: 4px; margin-bottom: 16px;">
+      <%= flash[:notice] %>
+    </div>
+  <% end %>
+
   <% if flash[:alert] %>
     <div style="background-color: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; padding: 12px; border-radius: 4px; margin-bottom: 16px;">
       <%= flash[:alert] %>
@@ -26,5 +32,6 @@
     </button>
   <% end %>
 
-  <p style="margin-top: 16px; color: #666;">Don't have an account? <a href="<%= signup_path %>">Sign up</a></p>
+  <p style="margin-top: 16px;"><a href="<%= new_password_reset_path %>">Forgot your password?</a></p>
+  <p style="margin-top: 8px; color: #666;">Don't have an account? <a href="<%= signup_path %>">Sign up</a></p>
 </div>

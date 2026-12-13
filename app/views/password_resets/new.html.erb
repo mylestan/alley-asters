@@ -1,0 +1,25 @@
+<div style="max-width: 400px; margin: 80px auto; padding: 40px; background-color: #E5E5FF;">
+  <h1 style="font-size: 1.5em; font-weight: bold; margin-bottom: 12px;">Reset your password</h1>
+  <p style="color: #555; margin-bottom: 24px;">Enter the email you signed up with and we'll send you a link to choose a new password.</p>
+
+  <% if flash[:alert] %>
+    <div style="background-color: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; padding: 12px; border-radius: 4px; margin-bottom: 16px;">
+      <%= flash[:alert] %>
+    </div>
+  <% end %>
+
+  <%= form_with url: password_resets_path, method: :post do |f| %>
+    <div style="margin-bottom: 24px;">
+      <label for="email" style="display: block; font-weight: bold; margin-bottom: 4px;">Email</label>
+      <input type="email" name="email" id="email" required autofocus value="<%= params[:email] %>"
+        style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; box-sizing: border-box;" />
+    </div>
+
+    <button type="submit"
+      style="background-color: #3d3d6b; color: white; padding: 10px 24px; border: none; border-radius: 4px; cursor: pointer; font-family: inherit; font-size: 1em;">
+      Send reset link
+    </button>
+  <% end %>
+
+  <p style="margin-top: 16px; color: #666;"><a href="<%= login_path %>">Back to log in</a></p>
+</div>
