@@ -5,7 +5,24 @@ class Admin::TasksController < ApplicationController
   before_action :set_task, only: %i[edit update destroy]
 
   def index
-    @tasks = Task.includes(:plot, :completers, :assignees).order(completed_at: :asc, created_at: :desc)
+    @tasks = Task.includes(:plot, :completers, :assignees).order(completed_at: :asc, created_at: :desc).to_a
+    plot_rank = Plot.by_address.each_with_index.to_h { |plot, i| [ plot.id, i ] }
+    title = ->(t) { t.title.to_s.downcase.presence }
+    plot = ->(t) { plot_rank[t.plot_id] }
+
+    @open_tasks = SortedPage.new(Task.sort_open(@tasks.reject(&:completed?)), params: params, prefix: "open", columns: {
+      "title" => title,
+      "plot" => plot,
+      "assignee" => ->(t) { t.assignees.map(&:display_name).sort.join(", ").downcase.presence },
+      "requested" => ->(t) { t.requested_on },
+      "due" => ->(t) { t.due_on }
+    })
+    @completed_tasks = SortedPage.new(@tasks.select(&:completed?), params: params, prefix: "done", columns: {
+      "title" => title,
+      "plot" => plot,
+      "completed" => ->(t) { t.completed_at },
+      "by" => ->(t) { t.completers.map { |u| u.first_name || u.email }.sort.join(", ").downcase.presence }
+    })
   end
 
   def new
@@ -77,20 +94,20 @@ class Admin::TasksController < ApplicationController
     action = params[:bulk_action].to_s
 
     if tasks.empty?
-      return redirect_to admin_tasks_path, alert: "Select at least one task first."
+      return redirect_to tasks_return_path, alert: "Select at least one task first."
     end
     unless BULK_ACTIONS.include?(action)
-      return redirect_to admin_tasks_path, alert: "Choose an action to apply."
+      return redirect_to tasks_return_path, alert: "Choose an action to apply."
     end
 
     user_ids = Array(params[:user_ids]).reject(&:blank?).map(&:to_i)
     users = User.where(id: user_ids).to_a
 
     if action == "assign" && users.empty?
-      return redirect_to admin_tasks_path, alert: "Choose at least one person to assign."
+      return redirect_to tasks_return_path, alert: "Choose at least one person to assign."
     end
     if action == "set_due_date" && params[:clear_due_date] != "1" && params[:due_on].blank?
-      return redirect_to admin_tasks_path, alert: "Choose a due date, or tick \"Clear due date\"."
+      return redirect_to tasks_return_path, alert: "Choose a due date, or tick \"Clear due date\"."
     end
 
     count = tasks.size
@@ -132,12 +149,18 @@ class Admin::TasksController < ApplicationController
       "assign" => "Assigned", "unassign" => "Unassigned", "set_due_date" => "Updated due date on",
       "complete" => "Marked completed:", "reopen" => "Reopened", "delete" => "Deleted"
     }[action]
-    redirect_to admin_tasks_path, notice: "#{verb} #{count} #{"task".pluralize(count)}."
+    redirect_to tasks_return_path, notice: "#{verb} #{count} #{"task".pluralize(count)}."
   rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotDestroyed => e
-    redirect_to admin_tasks_path, alert: "Nothing was changed: #{e.message}"
+    redirect_to tasks_return_path, alert: "Nothing was changed: #{e.message}"
   end
 
   private
+
+  # The list URL the bulk form was submitted from, so sorting and paging survive the action.
+  def tasks_return_path
+    path = params[:return_to].to_s
+    path.match?(%r{\A#{Regexp.escape(admin_tasks_path)}(\?|\z)}) ? path : admin_tasks_path
+  end
 
   def set_task
     @task = Task.find(params[:id])

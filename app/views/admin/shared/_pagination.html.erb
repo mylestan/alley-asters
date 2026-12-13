@@ -1,0 +1,23 @@
+<% if page.total_pages > 1 %>
+  <% link_style = "padding: 4px 10px; border: 1px solid #ccc; border-radius: 4px; text-decoration: none; color: #3d3d6b; background: white;" %>
+  <nav aria-label="Pages" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px;">
+    <% if page.page > 1 %>
+      <a href="<%= page_url(page, page.page - 1) %>" style="<%= link_style %>">‹ Previous</a>
+    <% end %>
+    <% (1..page.total_pages).each do |n| %>
+      <% if n == page.page %>
+        <span aria-current="page" style="padding: 4px 10px; border-radius: 4px; background-color: #3d3d6b; color: white;"><%= n %></span>
+      <% elsif n == 1 || n == page.total_pages || (n - page.page).abs <= 2 %>
+        <a href="<%= page_url(page, n) %>" style="<%= link_style %>"><%= n %></a>
+      <% elsif (n - page.page).abs == 3 %>
+        <span style="color: #999;">…</span>
+      <% end %>
+    <% end %>
+    <% if page.page < page.total_pages %>
+      <a href="<%= page_url(page, page.page + 1) %>" style="<%= link_style %>">Next ›</a>
+    <% end %>
+    <span style="color: #666; font-size: 0.9em; margin-left: 6px;">
+      <%= (page.page - 1) * page.per_page + 1 %>–<%= (page.page - 1) * page.per_page + page.records.size %> of <%= page.total %>
+    </span>
+  </nav>
+<% end %>
