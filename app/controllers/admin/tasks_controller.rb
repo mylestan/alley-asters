@@ -11,9 +11,12 @@ class Admin::TasksController < ApplicationController
   def new
     @task = Task.new(requested_on: Date.current)
     @plots = Plot.by_address
+    @return_plot = Plot.find_by(slug: params[:from_plot]) if params[:from_plot].present?
+    @selected_plot_ids = [ @return_plot.id ] if @return_plot
   end
 
   def create
+    @return_plot = Plot.find_by(slug: params[:from_plot]) if params[:from_plot].present?
     @selected_plot_ids = params[:all_plots] == "1" ? Plot.pluck(:id) : Array(params[:plot_ids]).reject(&:blank?).map(&:to_i)
     @task = Task.new(task_params)
 
@@ -37,7 +40,7 @@ class Admin::TasksController < ApplicationController
     notifier.deliver
 
     notice = tasks.size == 1 ? "Task created." : "Created #{tasks.size} tasks, one for each plot."
-    redirect_to admin_tasks_path, notice: notice
+    redirect_to(@return_plot ? plot_path(@return_plot) : admin_tasks_path, notice: notice)
   rescue ActiveRecord::RecordInvalid => e
     @plots = Plot.by_address
     flash.now[:alert] = e.record.errors.full_messages.join(", ")

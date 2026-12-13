@@ -14,6 +14,7 @@
   </div>
 
   <% if task.new_record? %>
+    <%= hidden_field_tag :from_plot, @return_plot.slug if @return_plot %>
     <% selected_plot_ids = @selected_plot_ids || [] %>
     <div style="<%= group_style %>">
       <label style="<%= label_style %>">Plots</label>

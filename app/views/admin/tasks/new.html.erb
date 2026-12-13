@@ -1,4 +1,10 @@
-<p style="margin-bottom: 16px;"><a href="<%= admin_tasks_path %>">&larr; Back to tasks</a></p>
+<p style="margin-bottom: 16px;">
+  <% if @return_plot %>
+    <a href="<%= plot_path(@return_plot) %>">&larr; Back to <%= @return_plot.display_name %></a>
+  <% else %>
+    <a href="<%= admin_tasks_path %>">&larr; Back to tasks</a>
+  <% end %>
+</p>
 
 <h1 style="font-size: 1.5em; font-weight: bold; margin-bottom: 24px;">New Task</h1>
 
