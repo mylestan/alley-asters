@@ -31,7 +31,9 @@ gem "solid_queue"
 gem "bootsnap", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0", ">= 2.0.3"
+# image_processing 2.x no longer pulls in ruby-vips; Active Storage uses it to analyze uploaded images
+gem "ruby-vips"
 gem "acts_as_list"
 
 # Cloudinary for image hosting
