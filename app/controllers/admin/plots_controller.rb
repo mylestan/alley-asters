@@ -7,7 +7,16 @@ class Admin::PlotsController < ApplicationController
   def index
     @status_filter = params[:status]
     plots = @status_filter.present? ? Plot.where(status: @status_filter) : Plot.all
-    @plots = plots.by_first_planted_desc
+    @map_plots = plots.by_first_planted_desc
+    address_rank = plots.by_address.each_with_index.to_h { |plot, i| [ plot.id, i ] }
+    @plots = SortedPage.new(@map_plots, params: params, columns: {
+      "name" => ->(p) { address_rank[p.id] },
+      "status" => ->(p) { Plot::STATUSES.index(p.status) },
+      "first_planted" => ->(p) { p.first_planted },
+      "managed_by" => ->(p) { p.managed_by_us ? 0 : 1 },
+      "square_footage" => ->(p) { p.square_footage },
+      "native" => ->(p) { p.native_plant_coverage_percent }
+    })
   end
 
   def new

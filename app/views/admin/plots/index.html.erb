@@ -27,7 +27,7 @@
 
 <script>
   function initMap() {
-    const plots = <%= raw @plots.select { |p| p.latitude.present? && p.longitude.present? }.map { |p|
+    const plots = <%= raw @map_plots.select { |p| p.latitude.present? && p.longitude.present? }.map { |p|
       { lat: p.latitude.to_f, lng: p.longitude.to_f, name: p.display_name, status: p.status, url: edit_admin_plot_path(p) }
     }.to_json %>;
 
@@ -74,17 +74,17 @@
   src="https://maps.googleapis.com/maps/api/js?key=<%= Rails.application.credentials.dig(:google, :maps_api_key) %>&callback=initMap&libraries=marker&v=weekly">
 </script>
 
-<p style="color: #666; margin-bottom: 12px;"><%= @plots.count %> plot<%= @plots.count == 1 ? "" : "s" %></p>
+<p style="color: #666; margin-bottom: 12px;"><%= pluralize(@plots.total, "plot") %></p>
 
 <table style="width: 100%; border-collapse: collapse;">
   <thead>
     <tr style="border-bottom: 2px solid #999; text-align: left;">
-      <th style="padding: 8px 0;">Name</th>
-      <th style="padding: 8px 0;">Status</th>
-      <th style="padding: 8px 0;">First Planted</th>
-      <th style="padding: 8px 0;">Managed By</th>
-      <th style="padding: 8px 0;">Sq. Ft.</th>
-      <th style="padding: 8px 0;">% Native</th>
+      <%= sort_header @plots, "Name", "name" %>
+      <%= sort_header @plots, "Status", "status" %>
+      <%= sort_header @plots, "First Planted", "first_planted" %>
+      <%= sort_header @plots, "Managed By", "managed_by" %>
+      <%= sort_header @plots, "Sq. Ft.", "square_footage" %>
+      <%= sort_header @plots, "% Native", "native" %>
       <th style="padding: 8px 0;"></th>
     </tr>
   </thead>
@@ -92,7 +92,7 @@
     <% @plots.each do |plot| %>
       <tr style="border-bottom: 1px solid #ddd;">
         <td style="padding: 10px 0;">
-          <%= plot.display_name %>
+          <a href="<%= plot_path(plot.slug) %>" target="_blank" style="color: #3d3d6b;"><%= plot.display_name %></a>
           <% if plot.latitude.blank? || plot.longitude.blank? %>
             <span style="background-color: #fef3c7; color: #92400e; padding: 2px 6px; border-radius: 3px; font-size: 0.8em; margin-left: 6px;">No location</span>
           <% end %>
@@ -127,3 +127,5 @@
     <% end %>
   </tbody>
 </table>
+
+<%= render "admin/shared/pagination", page: @plots %>

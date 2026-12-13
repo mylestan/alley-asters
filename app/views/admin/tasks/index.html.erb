@@ -18,11 +18,12 @@
   </div>
 <% end %>
 
-<% pending_tasks = Task.sort_open(@tasks.reject(&:completed?)) %>
-<% completed_tasks = @tasks.select(&:completed?) %>
+<% pending_tasks = @open_tasks %>
+<% completed_tasks = @completed_tasks %>
 
 <% users_for_bulk = User.order(:first_name, :last_name, :email) %>
 <%= form_with url: bulk_admin_tasks_path, method: :post, id: "bulk-form", local: true do %>
+  <%= hidden_field_tag :return_to, request.fullpath %>
   <div id="bulk-bar" style="display: none; position: sticky; top: 0; z-index: 10; background: #f3f4f6; border: 1px solid #ccc; border-radius: 6px; padding: 12px; margin-bottom: 16px;">
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
       <strong id="bulk-count">0 selected</strong>
@@ -68,16 +69,16 @@
   </div>
 
 <% if pending_tasks.any? %>
-  <h2 style="font-size: 1.2em; font-weight: bold; margin-bottom: 12px;">Open (<%= pending_tasks.count %>)</h2>
-  <table class="bulk-table" style="width: 100%; border-collapse: collapse; margin-bottom: 32px;">
+  <h2 style="font-size: 1.2em; font-weight: bold; margin-bottom: 12px;">Open (<%= pending_tasks.total %>)</h2>
+  <table class="bulk-table" style="width: 100%; border-collapse: collapse;">
     <thead>
       <tr style="border-bottom: 2px solid #999; text-align: left;">
         <th style="padding: 8px 8px 8px 0; width: 24px;"><input type="checkbox" class="bulk-select-all" aria-label="Select all"></th>
-        <th style="padding: 8px 0;">Title</th>
-        <th style="padding: 8px 0;">Plot</th>
-        <th style="padding: 8px 0;">Assigned to</th>
-        <th style="padding: 8px 0;">Requested</th>
-        <th style="padding: 8px 0;">Due</th>
+        <%= sort_header pending_tasks, "Title", "title" %>
+        <%= sort_header pending_tasks, "Plot", "plot" %>
+        <%= sort_header pending_tasks, "Assigned to", "assignee" %>
+        <%= sort_header pending_tasks, "Requested", "requested" %>
+        <%= sort_header pending_tasks, "Due", "due" %>
         <th style="padding: 8px 0;"></th>
       </tr>
     </thead>
@@ -103,18 +104,20 @@
       <% end %>
     </tbody>
   </table>
+  <%= render "admin/shared/pagination", page: pending_tasks %>
+  <div style="height: 32px;"></div>
 <% end %>
 
 <% if completed_tasks.any? %>
-  <h2 style="font-size: 1.2em; font-weight: bold; margin-bottom: 12px;">Completed (<%= completed_tasks.count %>)</h2>
+  <h2 style="font-size: 1.2em; font-weight: bold; margin-bottom: 12px;">Completed (<%= completed_tasks.total %>)</h2>
   <table class="bulk-table" style="width: 100%; border-collapse: collapse;">
     <thead>
       <tr style="border-bottom: 2px solid #999; text-align: left;">
         <th style="padding: 8px 8px 8px 0; width: 24px;"><input type="checkbox" class="bulk-select-all" aria-label="Select all"></th>
-        <th style="padding: 8px 0;">Title</th>
-        <th style="padding: 8px 0;">Plot</th>
-        <th style="padding: 8px 0;">Completed</th>
-        <th style="padding: 8px 0;">By</th>
+        <%= sort_header completed_tasks, "Title", "title" %>
+        <%= sort_header completed_tasks, "Plot", "plot" %>
+        <%= sort_header completed_tasks, "Completed", "completed" %>
+        <%= sort_header completed_tasks, "By", "by" %>
         <th style="padding: 8px 0;"></th>
       </tr>
     </thead>
@@ -133,6 +136,7 @@
       <% end %>
     </tbody>
   </table>
+  <%= render "admin/shared/pagination", page: completed_tasks %>
 <% end %>
 
 <% end %>
