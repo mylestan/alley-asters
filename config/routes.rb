@@ -32,6 +32,9 @@ Rails.application.routes.draw do
     get "tools/:id/edit", to: "tools#edit", as: :edit_admin_tool
     patch "tools/:id", to: "tools#update", as: :admin_tool
     delete "tools/:id", to: "tools#destroy"
+    get "users", to: "users#index", as: :admin_users
+    get "users/:id", to: "users#show", as: :admin_user
+    patch "users/:id", to: "users#update"
     get "inventory", to: "inventory#index", as: :admin_inventory
     post "inventory", to: "inventory#create"
     get "inventory/:id/edit", to: "inventory#edit", as: :edit_admin_inventory_item
