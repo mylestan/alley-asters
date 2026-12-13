@@ -17,17 +17,6 @@
     </div>
   <% end %>
 
-  <div style="background-color: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 12px; margin-bottom: 24px;">
-    <p style="margin: 0;"><strong>Email:</strong> <%= @user.email %></p>
-    <% if @user.confirmed? %>
-      <p style="margin: 4px 0 0; color: #166534;">Confirmed on <%= @user.confirmed_at.strftime("%b %-d, %Y") %></p>
-    <% else %>
-      <p style="margin: 4px 0 8px; color: #92400e;">Not confirmed yet. Check your inbox for the confirmation link.</p>
-      <%= button_to "Resend confirmation email", resend_email_confirmation_path, method: :post,
-        style: "background-color: #fff; color: #3d3d6b; padding: 6px 12px; border: 1px solid #3d3d6b; border-radius: 4px; cursor: pointer; font-family: inherit;" %>
-    <% end %>
-  </div>
-
   <%= form_with model: @user, url: profile_path, method: :patch do |f| %>
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; <%= group_style %>">
       <div>
@@ -38,6 +27,31 @@
         <label style="<%= label_style %>">Last name</label>
         <%= f.text_field :last_name, style: field_style %>
       </div>
+    </div>
+
+    <div style="<%= group_style %>">
+      <label style="<%= label_style %>" for="user_email">Email</label>
+      <%= f.email_field :email, required: true, autocomplete: "email", style: field_style %>
+      <% if @user.persisted? && !@user.email_changed? %>
+        <% if @user.confirmed? %>
+          <p style="color: #166534; font-size: 0.85em; margin-top: 4px;">Confirmed on <%= @user.confirmed_at.strftime("%b %-d, %Y") %></p>
+        <% else %>
+          <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px;">
+            <span style="color: #92400e; font-size: 0.85em;">Not confirmed yet.</span>
+            <%# Submits the separate form below the profile form (forms can't be nested). %>
+            <button type="submit" form="send-confirmation-form"
+              style="background-color: #fff; color: #3d3d6b; padding: 4px 10px; border: 1px solid #3d3d6b; border-radius: 4px; cursor: pointer; font-family: inherit; font-size: 0.85em;">
+              Send confirmation email
+            </button>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div style="<%= group_style %>">
+      <label style="<%= label_style %>" for="current_password">Current password</label>
+      <input type="password" name="current_password" id="current_password" autocomplete="current-password" style="<%= field_style %>" />
+      <p style="color: #666; font-size: 0.85em; margin-top: 4px;">Only needed if you change your email. We'll send a confirmation link to the new address.</p>
     </div>
 
     <div style="<%= group_style %>">
@@ -85,6 +99,8 @@
       Save
     </button>
   <% end %>
+
+  <%= form_with url: resend_email_confirmation_path, method: :post, id: "send-confirmation-form" do %><% end %>
 </div>
 
 <script>

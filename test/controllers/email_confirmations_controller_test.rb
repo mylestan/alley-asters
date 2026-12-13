@@ -41,7 +41,7 @@ class EmailConfirmationsControllerTest < ActionDispatch::IntegrationTest
     user = User.create!(email: "sam@example.com", password: "secret123")
     post login_path, params: { email: user.email, password: "secret123" }
     get profile_path
-    assert_includes response.body, "Resend confirmation email"
+    assert_includes response.body, "Send confirmation email"
 
     post resend_email_confirmation_path
     assert_redirected_to profile_path
