@@ -1,0 +1,111 @@
+<% field_style = "width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; box-sizing: border-box;" %>
+<% label_style = "display: block; font-weight: bold; margin-bottom: 4px;" %>
+<% group_style = "margin-bottom: 16px;" %>
+<% section_style = "font-size: 1.2em; font-weight: bold; margin: 32px 0 12px;" %>
+
+<p style="margin-bottom: 16px;"><a href="<%= admin_users_path %>">&larr; Back to users</a></p>
+
+<h1 style="font-size: 1.5em; font-weight: bold; margin-bottom: 8px;"><%= @user.display_name %></h1>
+<p style="color: #666; margin-bottom: 24px;">
+  Joined <%= @user.created_at.strftime("%b %-d, %Y") %>
+  <% if @user.is_admin? %>
+    &middot; <span style="background-color: #e3f2fd; color: #1565c0; padding: 2px 6px; border-radius: 3px; font-size: 0.8em;">Admin</span>
+  <% end %>
+</p>
+
+<%= render "flash" %>
+
+<%= form_with model: @user, url: admin_user_path(@user), method: :patch do |f| %>
+  <div style="display: flex; gap: 12px; <%= group_style %>">
+    <div style="flex: 1;">
+      <label style="<%= label_style %>">First name</label>
+      <%= f.text_field :first_name, style: field_style %>
+    </div>
+    <div style="flex: 1;">
+      <label style="<%= label_style %>">Last name</label>
+      <%= f.text_field :last_name, style: field_style %>
+    </div>
+  </div>
+
+  <div style="<%= group_style %>">
+    <label style="<%= label_style %>">Email</label>
+    <%= f.email_field :email, required: true, style: field_style %>
+  </div>
+
+  <div style="<%= group_style %>">
+    <label style="<%= label_style %>">Instagram handle</label>
+    <%= f.text_field :instagram_handle, style: field_style %>
+  </div>
+
+  <div style="<%= group_style %>">
+    <label style="<%= label_style %>">Street address</label>
+    <%= f.text_field :street_address, style: field_style %>
+  </div>
+
+  <div style="display: flex; gap: 12px; <%= group_style %>">
+    <div style="flex: 2;">
+      <label style="<%= label_style %>">City</label>
+      <%= f.text_field :city, style: field_style %>
+    </div>
+    <div style="flex: 1;">
+      <label style="<%= label_style %>">State</label>
+      <%= f.text_field :state, style: field_style %>
+    </div>
+    <div style="flex: 1;">
+      <label style="<%= label_style %>">Zip</label>
+      <%= f.text_field :zip, style: field_style %>
+    </div>
+  </div>
+
+  <div style="<%= group_style %>">
+    <% if @user == current_user %>
+      <label style="display: flex; align-items: center; gap: 6px; color: #666;">
+        <%= f.check_box :is_admin, disabled: true %> Admin (you can't remove your own admin access)
+      </label>
+    <% else %>
+      <label style="display: flex; align-items: center; gap: 6px;">
+        <%= f.check_box :is_admin %> Admin (can sign in to this admin site)
+      </label>
+    <% end %>
+  </div>
+
+  <button type="submit"
+    style="background-color: #3d3d6b; color: white; padding: 10px 24px; border: none; border-radius: 4px; cursor: pointer; font-family: inherit; font-size: 1em;">
+    Save
+  </button>
+<% end %>
+
+<% assigned = @user.assigned_tasks.includes(:plot).order(created_at: :desc) %>
+<h2 style="<%= section_style %>">Assigned tasks (<%= assigned.size %>)</h2>
+<% if assigned.any? %>
+  <ul style="padding-left: 20px;">
+    <% assigned.each do |task| %>
+      <li style="margin-bottom: 6px;">
+        <a href="<%= edit_admin_task_path(task) %>" style="color: #3d3d6b;"><%= task.title %></a>
+        <span style="color: #666;">&middot; <%= task.plot.address %></span>
+        <% if task.completed? %>
+          <span style="color: #166534;">&middot; Done</span>
+        <% elsif task.due_label %>
+          <span style="color: <%= task.overdue? ? "#991b1b" : "#666" %>;">&middot; <%= task.due_label %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p style="color: #666;">None.</p>
+<% end %>
+
+<% completions = @user.task_completions.includes(task: :plot).order(created_at: :desc) %>
+<h2 style="<%= section_style %>">Completed tasks (<%= completions.size %>)</h2>
+<% if completions.any? %>
+  <ul style="padding-left: 20px;">
+    <% completions.each do |completion| %>
+      <li style="margin-bottom: 6px;">
+        <a href="<%= edit_admin_task_path(completion.task) %>" style="color: #3d3d6b;"><%= completion.task.title %></a>
+        <span style="color: #666;">&middot; <%= completion.task.plot.address %> &middot; <%= completion.created_at.strftime("%b %-d, %Y") %></span>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p style="color: #666;">None.</p>
+<% end %>
