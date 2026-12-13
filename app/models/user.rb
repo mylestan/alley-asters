@@ -19,6 +19,9 @@ class User < ApplicationRecord
   before_update :clear_confirmation, if: :will_save_change_to_email?
 
   validates :email, presence: true, uniqueness: { case_sensitive: false }
+  # Names are required when signing up. Older accounts without names still
+  # save normally from the profile page and the admin Users section.
+  validates :first_name, :last_name, presence: true, on: :signup
 
   def self.find_by_email(email)
     return if email.blank?

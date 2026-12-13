@@ -6,7 +6,7 @@ class EmailConfirmationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "signing up sends a confirmation email and leaves the user unconfirmed" do
-    post signup_path, params: { user: { email: "new@example.com", password: "secret123", password_confirmation: "secret123" } }
+    post signup_path, params: { user: { first_name: "New", last_name: "Person", email: "new@example.com", password: "secret123", password_confirmation: "secret123" } }
     user = User.find_by!(email: "new@example.com")
     assert_not user.confirmed?
     mail = ActionMailer::Base.deliveries.last
