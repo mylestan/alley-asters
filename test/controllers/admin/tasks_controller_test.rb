@@ -67,4 +67,22 @@ class Admin::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_tasks_path
     assert_equal 1, Task.count
   end
+
+  test "new task form opened from a plot page has that plot ticked" do
+    get new_admin_task_path(from_plot: @plot_a.slug)
+    assert_response :success
+    assert_select "input#plot_#{@plot_a.id}[checked]"
+    assert_select "input#plot_#{@plot_b.id}[checked]", count: 0
+    assert_select "input[name=from_plot][value=?]", @plot_a.slug
+  end
+
+  test "creating a task from a plot page returns to that plot" do
+    post create_admin_task_path, params: { task: { title: "Prune" }, plot_ids: [ @plot_a.id ], from_plot: @plot_a.slug }
+    assert_redirected_to plot_path(@plot_a)
+  end
+
+  test "creating a task from the admin list still returns to the list" do
+    post create_admin_task_path, params: { task: { title: "Prune" }, plot_ids: [ @plot_a.id ] }
+    assert_redirected_to admin_tasks_path
+  end
 end

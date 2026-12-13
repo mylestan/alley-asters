@@ -63,4 +63,61 @@
     <% end %>
   <% end %>
 
+  <% if logged_in? %>
+    <div id="plot-tasks" style="margin-top: 32px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+        <h2 style="margin: 0;">Open tasks</h2>
+        <% if current_user.is_admin? %>
+          <a href="<%= new_admin_task_path(from_plot: @plot.slug) %>"
+            style="background-color: #3d3d6b; color: white; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 0.85em; white-space: nowrap;">
+            New task
+          </a>
+        <% end %>
+      </div>
+
+      <% if @open_tasks.any? %>
+        <% @open_tasks.each do |task| %>
+          <div class="plot-task" style="background-color: white; padding: 16px; border-radius: 8px; margin-top: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+              <h3 style="font-weight: bold; margin: 0;"><%= task.title %></h3>
+              <div style="text-align: right; font-size: 0.8em; white-space: nowrap;">
+                <% if task.due_on %>
+                  <div style="<%= task.overdue? ? "color: #b91c1c; font-weight: bold;" : "color: #92400e;" %>"><%= task.due_label %></div>
+                <% end %>
+                <div style="color: #999;">Requested <%= (task.requested_on || task.created_at.to_date).strftime("%b %-d") %></div>
+              </div>
+            </div>
+            <% if task.assignees.any? %>
+              <p style="margin: 8px 0 0 0; font-size: 0.9em;">
+                <strong>Assigned to:</strong>
+                <%= task.assignees.map { |u| u == current_user ? "You" : (u.first_name.presence || "another volunteer") }.join(", ") %>
+              </p>
+            <% end %>
+            <% if task.description.present? %>
+              <p style="margin: 8px 0 0 0;"><%= task.description %></p>
+            <% end %>
+            <% if task.required_tools.any? || task.suggested_tools.any? %>
+              <div style="margin-top: 8px; font-size: 0.9em;">
+                <% if task.required_tools.any? %>
+                  <p style="margin: 4px 0;"><strong>Required:</strong> <%= task.required_tools.map(&:name).join(", ") %></p>
+                <% end %>
+                <% if task.suggested_tools.any? %>
+                  <p style="margin: 4px 0; color: #666;"><strong>Suggested:</strong> <%= task.suggested_tools.map(&:name).join(", ") %></p>
+                <% end %>
+              </div>
+            <% end %>
+            <div style="margin-top: 12px;">
+              <a href="<%= complete_user_task_path(task) %>"
+                style="background-color: #2e7d32; color: white; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 0.85em;">
+                Mark as Completed
+              </a>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <p style="color: #666;">No open tasks for this plot.</p>
+      <% end %>
+    </div>
+  <% end %>
+
 </div>
